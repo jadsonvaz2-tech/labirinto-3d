@@ -80,6 +80,16 @@ for(const [x,z] of [[-3.55,-3.55],[3.55,-3.55],[-3.55,3.55],[3.55,3.55]]){
  root.add(lamp);crystalLights.push({crystal,light,phase:Math.random()*6.28});
 }
 for(let z=0;z<H;z++)for(let x=0;x<W;x++){let c=map[z][x];if(c==='#'){walls.add(key(x,z));tile(x,z,wallMat,wallGeo,.58);tile(x,z,wallTop,geo(.99,.08,.99),1.13)}else{tile(x,z,(x+z)%2===0?floorMat:floorAlt);if(c==='B')boxes.push({x,z});if(c==='G')goal={x,z};}}
+const stoneDetailMat=mat('#526a7d',.72,.18),stoneEdgeMat=mat('#a9bdc8',.48,.25),runeMat=new THREE.MeshStandardMaterial({color:'#6cebd0',emissive:'#159b7b',emissiveIntensity:.75,roughness:.35});
+const stoneDetails=new THREE.Group();root.add(stoneDetails);
+for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(map[z][x]!=='#')continue;
+ const edge= x===0||z===0||x===W-1||z===H-1;
+ if(!edge||((x+z)%2!==0))continue;
+ const px=x-W/2+.5,pz=z-H/2+.5;
+ const plinth=new THREE.Mesh(new THREE.BoxGeometry(.42,.12,.42),stoneDetailMat);plinth.position.set(px,1.22,pz);plinth.castShadow=true;stoneDetails.add(plinth);
+ const inlay=new THREE.Mesh(new THREE.BoxGeometry(.23,.025,.23),stoneEdgeMat);inlay.position.set(px,1.29,pz);stoneDetails.add(inlay);
+ const rune=new THREE.Mesh(new THREE.BoxGeometry(.12,.03,.12),runeMat);rune.position.set(px,1.31,pz);stoneDetails.add(rune);
+}
 function applyLevel(){const level=levels[currentLevel];boxes=level.boxes.map(b=>({...b}));goal={...level.goal};player={x:1,z:1};moves=0;pushes=0;history=[];levelComplete=false;updateHud();}
 const goalMesh=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.075,12,48),new THREE.MeshStandardMaterial({color:'#65ffd0',emissive:'#16c98e',emissiveIntensity:2.2,metalness:.25,roughness:.22}));ring.rotation.x=Math.PI/2;ring.position.y=.22;goalMesh.add(ring);const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.25,.025,8,40),new THREE.MeshBasicMaterial({color:'#c0ffef'}));innerRing.rotation.x=Math.PI/2;innerRing.position.y=.24;goalMesh.add(innerRing);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,.06,40),new THREE.MeshStandardMaterial({color:'#2caa86',transparent:true,opacity:.55,emissive:'#0d4939'}));beam.position.y=.13;goalMesh.add(beam);const portalCore=new THREE.Mesh(new THREE.CircleGeometry(.29,40),new THREE.MeshBasicMaterial({color:'#3dffc0',transparent:true,opacity:.22,side:THREE.DoubleSide}));portalCore.rotation.x=-Math.PI/2;portalCore.position.y=.16;goalMesh.add(portalCore);const portalLight=new THREE.PointLight('#35ffc0',1.8,3.2);portalLight.position.y=.65;goalMesh.add(portalLight);goalMesh.position.set(goal.x-W/2+.5,0,goal.z-H/2+.5);root.add(goalMesh);
 const dude=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.43,5,10),shirt);body.position.y=.67;body.castShadow=true;dude.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.2,20,16),skin);head.position.y=1.17;head.castShadow=true;dude.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.205,16,10,0,Math.PI*2,0,Math.PI*.48),mat('#49352c'));hair.position.y=1.22;dude.add(hair);const eyeMat=mat('#243246');for(const x of [-.075,.075]){const e=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),eyeMat);e.position.set(x,1.18,.17);dude.add(e)}const leg1=new THREE.Mesh(geo(.14,.36,.16),pants),leg2=leg1.clone();leg1.position.set(-.12,.25,0);leg2.position.set(.12,.25,0);dude.add(leg1,leg2);root.add(dude);
