@@ -40,8 +40,8 @@ const canvas=document.querySelector('#game'),stage=document.querySelector('#stag
 const scene=new THREE.Scene();scene.background=new THREE.Color('#17263b');scene.fog=null;
 const camera=new THREE.PerspectiveCamera(34,1,.1,120);camera.position.set(0,21,13);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
-scene.add(new THREE.HemisphereLight(0xc7e3ff,0x354052,2));
-const sun=new THREE.DirectionalLight(0xffe2ae,3.1);sun.position.set(-5,12,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x65758a,3.4));
+const sun=new THREE.DirectionalLight(0xffedcf,4.1);sun.position.set(-5,12,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.025;sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;scene.add(sun);
 const root=new THREE.Group();scene.add(root);
 const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const floorMat=mat('#354a61'),floorAlt=mat('#3b526b'),wallMat=mat('#71869a'),wallTop=mat('#9cb0bd'),boxMat=mat('#bd783b'),boxLine=mat('#754321'),skin=mat('#f1bd91'),shirt=mat('#e6a52e'),pants=mat('#263c60'),goalMat=mat('#49e0ad',.35,.2);
