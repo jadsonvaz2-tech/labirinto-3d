@@ -19,7 +19,7 @@ h1{font-size:20px;margin:0}.stat{display:flex;justify-content:space-between;padd
 .instructions{font-size:13px;color:#b8c6d9;line-height:1.6}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
 .dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center;margin-top:auto}.dpad button{padding:0;font-size:18px}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}
 footer{text-align:center;padding:0 15px 18px;color:#7f91aa;font-size:12px}
-@media(max-width:760px){main{grid-template-columns:1fr;padding:10px}#stage{height:56vh;min-height:360px}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.side h1,.instructions,.dpad{grid-column:1/-1}.dpad{margin:0 auto}.actions{align-self:center}}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:10px;gap:10px}#stage{height:clamp(320px,43svh,460px);min-height:320px}.side{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}.side h1,.instructions,.dpad{grid-column:1/-1}.side h1{font-size:19px}.stat{padding:7px 0;font-size:14px}.instructions{font-size:12px;line-height:1.45}.actions{align-self:center;flex-direction:column}.actions button{width:100%;padding:9px 12px}.dpad{margin:2px auto 0;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px)}.dpad button{font-size:16px}}
 </style>
 </head>
 <body>
