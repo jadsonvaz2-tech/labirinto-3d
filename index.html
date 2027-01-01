@@ -59,7 +59,9 @@ const levels=[
  {goal:{x:7,z:7},boxes:[{x:3,z:3},{x:5,z:6}]},
  {goal:{x:7,z:7},boxes:[{x:3,z:3},{x:5,z:6},{x:6,z:3}]}
 ];
-function loadUnlockedLevel(){try{return Math.max(0,Math.min(levels.length-1,Number(localStorage.getItem('labirinto3d_unlocked')||0)||0))}catch(e){return 0}}\nfunction storeUnlockedLevel(value){try{localStorage.setItem('labirinto3d_unlocked',String(value));return true}catch(e){return false}}\nlet currentLevel=0,levelComplete=false,unlockedLevel=loadUnlockedLevel();
+function loadUnlockedLevel(){try{return Math.max(0,Math.min(levels.length-1,Number(localStorage.getItem('labirinto3d_unlocked')||0)||0))}catch(e){return 0}}
+function storeUnlockedLevel(value){try{localStorage.setItem('labirinto3d_unlocked',String(value));return true}catch(e){return false}}
+let currentLevel=0,levelComplete=false,unlockedLevel=loadUnlockedLevel();
 
 const H=map.length,W=map[0].length;let walls=new Set(),boxes=[],player={x:1,z:1},goal={x:7,z:7},moves=0,pushes=0,history=[],dragBox=null,started=false,animating=false;
 const key=(x,z)=>x+','+z;const inside=(x,z)=>x>=0&&z>=0&&x<W&&z<H;const isWall=(x,z)=>!inside(x,z)||walls.has(key(x,z));const hasBox=(x,z)=>boxes.some(b=>b.x===x&&b.z===z);
