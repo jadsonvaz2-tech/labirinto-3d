@@ -61,7 +61,7 @@ const levels=[
 ];
 function loadUnlockedLevel(){try{return Math.max(0,Math.min(levels.length-1,Number(localStorage.getItem('labirinto3d_unlocked')||0)||0))}catch(e){return 0}}
 function storeUnlockedLevel(value){try{localStorage.setItem('labirinto3d_unlocked',String(value));return true}catch(e){return false}}
-let currentLevel=0,levelComplete=false,unlockedLevel=loadUnlockedLevel(),gems=[],collectedGems=0,gemsGroup=new THREE.Group(),sequenceIndex=0,gateMesh=null,gateTopMesh=null,gateFloorMesh=null; const gateCell={x:4,z:4};
+let currentLevel=0,levelComplete=false,unlockedLevel=loadUnlockedLevel(),gems=[],collectedGems=0,gemsGroup=new THREE.Group(),sequenceIndex=0,gateMesh=null,gateTopMesh=null,gateFloorMesh=null,phaseThreeOpening=[]; const gateCell={x:4,z:4};
 
 const H=map.length,W=map[0].length;let walls=new Set(),boxes=[],player={x:1,z:1},goal={x:7,z:7},moves=0,pushes=0,history=[],dragBox=null,started=false,animating=false;
 const key=(x,z)=>x+','+z;const inside=(x,z)=>x>=0&&z>=0&&x<W&&z<H;const isWall=(x,z)=>!inside(x,z)||walls.has(key(x,z));const hasBox=(x,z)=>boxes.some(b=>b.x===x&&b.z===z);
@@ -88,6 +88,7 @@ for(const [x,z] of [[-3.55,-3.55],[3.55,-3.55],[-3.55,3.55],[3.55,3.55]]){
  root.add(lamp);crystalLights.push({crystal,light,phase:Math.random()*6.28});
 }
 for(let z=0;z<H;z++)for(let x=0;x<W;x++){let c=map[z][x];if(c==='#'){walls.add(key(x,z));const wall=tile(x,z,wallMat,wallGeo,.58);const cap=tile(x,z,wallTop,geo(.99,.08,.99),1.13);if(x===gateCell.x&&z===gateCell.z){gateMesh=wall;gateTopMesh=cap;gateFloorMesh=tile(x,z,floorMat);gateFloorMesh.visible=false;}}else{tile(x,z,(x+z)%2===0?floorMat:floorAlt);if(c==='B')boxes.push({x,z});if(c==='G')goal={x,z};}}
+const extraGateWall=tile(4,4,wallMat,wallGeo,.58);extraGateWall.visible=false;const extraGateCap=tile(4,4,wallTop,geo(.99,.08,.99),1.13);extraGateCap.visible=false;gateMesh=extraGateWall;gateTopMesh=extraGateCap;gateFloorMesh=floorGroup.children.find(m=>m.position.x===0&&m.position.z===0&&m.geometry===floorGeo)||null;const corridorWall=floorGroup.children.find(m=>m.position.x===0&&m.position.z===-1&&m.geometry===wallGeo);const corridorCap=floorGroup.children.find(m=>m.position.x===0&&m.position.z===-.37&&m.geometry!==floorGeo);if(corridorWall)corridorWall.visible=false;if(corridorCap)corridorCap.visible=false;phaseThreeOpening=[corridorWall,corridorCap].filter(Boolean);
 const stoneDetailMat=mat('#8da1ad',.88,.04),stoneLightMat=mat('#b9c8ce',.72,.05),stoneDarkMat=mat('#627988',.9,.02);
 const stoneDetails=new THREE.Group();root.add(stoneDetails);
 for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(map[z][x]!=='#')continue;
@@ -100,7 +101,7 @@ for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(map[z][x]!=='#')continue;
  const chip=new THREE.Mesh(new THREE.DodecahedronGeometry(.065,0),stoneDarkMat);
  chip.scale.set(1.4,.55,1);chip.position.set(px+.1,1.31,pz-.08);stoneDetails.add(chip);
 }
-function updateGate(){const locked=!!levels[currentLevel].sequence&&sequenceIndex<levels[currentLevel].sequence.length;if(locked)walls.add(key(gateCell.x,gateCell.z));else walls.delete(key(gateCell.x,gateCell.z));if(gateMesh)gateMesh.visible=locked;if(gateTopMesh)gateTopMesh.visible=locked;if(gateFloorMesh)gateFloorMesh.visible=!locked;}
+function updateGate(){const locked=!!levels[currentLevel].sequence&&sequenceIndex<levels[currentLevel].sequence.length;if(locked)walls.add(key(gateCell.x,gateCell.z));else walls.delete(key(gateCell.x,gateCell.z));if(gateMesh)gateMesh.visible=locked;if(gateTopMesh)gateTopMesh.visible=locked;if(gateFloorMesh)gateFloorMesh.visible=!locked;phaseThreeOpening.forEach(part=>{part.visible=currentLevel!==2;});}
 function applyLevel(){const level=levels[currentLevel];boxes=level.boxes.map(b=>({...b}));goal={...level.goal};player={x:1,z:1};moves=0;pushes=0;history=[];levelComplete=false;sequenceIndex=0;updateGate();gems=(level.gems||[]).map(g=>({...g,collected:false}));collectedGems=0;buildGems();updateHud();}
 function buildGems(){while(gemsGroup.children.length){const item=gemsGroup.children.pop();gemsGroup.remove(item)}gems.forEach(g=>{const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),new THREE.MeshStandardMaterial({color:'#6cecff',emissive:'#1499c7',emissiveIntensity:1.8,metalness:.25,roughness:.2}));gem.position.set(g.x-W/2+.5,.55,g.z-H/2+.5);gem.castShadow=true;gem.userData.gem=g;gemsGroup.add(gem)});if(!gemsGroup.parent)root.add(gemsGroup)}
 function collectGem(){const gem=gems.find(g=>!g.collected&&g.x===player.x&&g.z===player.z);if(gem){gem.collected=true;collectedGems++;const mesh=gemsGroup.children.find(m=>m.userData.gem===gem);if(mesh)mesh.visible=false;playTone(720,.18,'sine');updateHud()}}
