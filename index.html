@@ -64,11 +64,11 @@ function tile(x,z,material,geometry=floorGeo,y=0){const m=new THREE.Mesh(geometr
 const ground=new THREE.Mesh(geo(30,.2,30),mat('#172638'));ground.position.y=-.22;ground.receiveShadow=true;root.add(ground);
 const crystalMat=new THREE.MeshStandardMaterial({color:'#75e8ff',emissive:'#1686b8',emissiveIntensity:1.7,roughness:.25,metalness:.15});
 const crystalLights=[];
-for(const [x,z] of [[-5.2,-5.2],[5.2,-5.2],[-5.2,5.2],[5.2,5.2]]){
- const lamp=new THREE.Group();lamp.position.set(x,0,z);
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,.18,6),mat('#526a83',.4,.65));base.position.y=.05;lamp.add(base);
- const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.2,0),crystalMat);crystal.position.y=.42;crystal.scale.set(.8,1.5,.8);lamp.add(crystal);
- const light=new THREE.PointLight('#42cfff',1.15,4);light.position.y=.55;lamp.add(light);
+for(const [x,z] of [[-3.55,-3.55],[3.55,-3.55],[-3.55,3.55],[3.55,3.55]]){
+ const lamp=new THREE.Group();lamp.position.set(x,1.2,z);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,.2,6),mat('#526a83',.4,.65));base.position.y=.05;lamp.add(base);
+ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.3,0),crystalMat);crystal.position.y=.55;crystal.scale.set(.8,1.5,.8);lamp.add(crystal);
+ const light=new THREE.PointLight('#42cfff',1.15,4);light.position.y=.7;lamp.add(light);
  root.add(lamp);crystalLights.push({crystal,light,phase:Math.random()*6.28});
 }
 for(let z=0;z<H;z++)for(let x=0;x<W;x++){let c=map[z][x];if(c==='#'){walls.add(key(x,z));tile(x,z,wallMat,wallGeo,.58);tile(x,z,wallTop,geo(.99,.08,.99),1.13)}else{tile(x,z,(x+z)%2===0?floorMat:floorAlt);if(c==='B')boxes.push({x,z});if(c==='G')goal={x,z};}}
@@ -100,5 +100,5 @@ let pointerStart=null;
 canvas.addEventListener('pointerdown',e=>{if(!started)return;pointerStart={x:e.clientX,y:e.clientY};const hits=pick(e);let obj=hits.find(h=>{let o=h.object;while(o&&o!==root){if(o.userData.box)return true;o=o.parent}return false});if(obj){let o=obj.object;while(o&&!o.userData.box)o=o.parent;if(o)dragBox=o.userData.grid}});
 canvas.addEventListener('pointerup',e=>{if(!started)return;const hits=pick(e);let hit=hits.find(h=>h.object.parent===floorGroup||h.object.parent===root);if(!hit){dragBox=null;return}let p=hit.point,x=Math.floor(p.x+W/2),z=Math.floor(p.z+H/2);if(dragBox){let dx=x-dragBox.x,dz=z-dragBox.z;if(Math.abs(dx)+Math.abs(dz)===1&&Math.abs(player.x-dragBox.x)+Math.abs(player.z-dragBox.z)===1&&player.x+dx===dragBox.x&&player.z+dz===dragBox.z&&!isWall(x,z)&&!hasBox(x,z)){step(dx,dz)}dragBox=null}else if(pointerStart&&Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y)<12){if(hasBox(x,z)){let b=boxes.find(b=>b.x===x&&b.z===z);let dx=x-player.x,dz=z-player.z;if(Math.abs(dx)+Math.abs(dz)===1)step(dx,dz)}else walkTo(x,z)}});
 function resize(){let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener('resize',resize);resize();applyLevel();syncMeshes();
-function loop(t){requestAnimationFrame(loop);goalMesh.rotation.y+=.006;goalMesh.children[0].rotation.z+=.012;for(const item of crystalLights){item.crystal.rotation.y+=.012;item.crystal.position.y=.42+Math.sin(t*.002+item.phase)*.045;item.light.intensity=1.05+Math.sin(t*.003+item.phase)*.22;}dude.position.x+=(playerTarget.x-dude.position.x)*.24;dude.position.z+=(playerTarget.z-dude.position.z)*.24;dude.position.y=.018+Math.sin(t*.003)*.018;renderer.render(scene,camera)}requestAnimationFrame(loop);
+function loop(t){requestAnimationFrame(loop);goalMesh.rotation.y+=.006;goalMesh.children[0].rotation.z+=.012;for(const item of crystalLights){item.crystal.rotation.y+=.012;item.crystal.position.y=.55+Math.sin(t*.002+item.phase)*.06;item.light.intensity=1.05+Math.sin(t*.003+item.phase)*.22;}dude.position.x+=(playerTarget.x-dude.position.x)*.24;dude.position.z+=(playerTarget.z-dude.position.z)*.24;dude.position.y=.018+Math.sin(t*.003)*.018;renderer.render(scene,camera)}requestAnimationFrame(loop);
 </script></body></html>
