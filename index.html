@@ -57,7 +57,7 @@ const map=['#########','#P......#','#.#####.#','#...B...#','###.#.###','#...#...
 const levels=[
  {name:'PRIMEIRO PASSO',tip:'Encontre a saída e aprenda a empurrar caixas.',goal:{x:7,z:7},boxes:[{x:4,z:3}],gems:[]},
  {name:'CAÇA AO CRISTAL',tip:'Colete o cristal azul antes de alcançar o portal.',goal:{x:7,z:7},boxes:[{x:3,z:3},{x:5,z:6}],gems:[{x:6,z:1}]},
- {name:'CORREDOR BLOQUEADO',tip:'As três caixas bloqueiam o corredor. Contorne-as por baixo e empurre cada uma para o encaixe acima, na ordem: esquerda, centro e direita. Outros empurrões podem deixar a solução bloqueada.',goal:{x:7,z:7},boxes:[{x:2,z:6},{x:4,z:6},{x:6,z:6}],sequence:[{x:2,z:5},{x:4,z:5},{x:6,z:5}],gems:[]}
+ {name:'CORREDOR BLOQUEADO',tip:'OBJETIVO: vá pela passagem de baixo. Fique atrás de cada caixa e empurre-a para cima, até os três encaixes na fileira de cima. Faça esquerda, centro e direita. Depois siga até o portal verde.',goal:{x:7,z:7},boxes:[{x:2,z:6},{x:4,z:6},{x:6,z:6}],sequence:[{x:2,z:5},{x:4,z:5},{x:6,z:5}],gems:[]}
 ];
 function loadUnlockedLevel(){try{return Math.max(0,Math.min(levels.length-1,Number(localStorage.getItem('labirinto3d_unlocked')||0)||0))}catch(e){return 0}}
 function storeUnlockedLevel(value){try{localStorage.setItem('labirinto3d_unlocked',String(value));return true}catch(e){return false}}
@@ -103,6 +103,7 @@ for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(map[z][x]!=='#')continue;
  chip.scale.set(1.4,.55,1);chip.position.set(px+.1,1.31,pz-.08);stoneDetails.add(chip);
 }
 function updateGate(){phaseThreeOpening.forEach(part=>{part.visible=currentLevel!==2;});if(phaseThreeFloor)phaseThreeFloor.visible=currentLevel===2;phaseThreeBlockMeshes.forEach(part=>{part.visible=currentLevel===2;});}
+function openPhaseThreeFloor(){if(currentLevel!==2)return;for(let z=5;z<=7;z++)for(let x=1;x<=7;x++){walls.delete(key(x,z));for(const part of floorGroup.children){if(Math.abs(part.position.x-(x-W/2+.5))<.01&&Math.abs(part.position.z-(z-H/2+.5))<.01&&(part.geometry===wallGeo||Math.abs(part.position.y-1.13)<.01))part.visible=false;}if(z===5||z===6){const f=tile(x,z,floorMat);f.visible=true;}}}
 function applyLevel(){const level=levels[currentLevel];boxes=level.boxes.map(b=>({...b}));goal={...level.goal};player={x:1,z:1};moves=0;pushes=0;history=[];levelComplete=false;sequenceIndex=0;updateGate();gems=(level.gems||[]).map(g=>({...g,collected:false}));collectedGems=0;buildGems();updateHud();}
 function buildGems(){while(gemsGroup.children.length){const item=gemsGroup.children.pop();gemsGroup.remove(item)}gems.forEach(g=>{const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.22,0),new THREE.MeshStandardMaterial({color:'#6cecff',emissive:'#1499c7',emissiveIntensity:1.8,metalness:.25,roughness:.2}));gem.position.set(g.x-W/2+.5,.55,g.z-H/2+.5);gem.castShadow=true;gem.userData.gem=g;gemsGroup.add(gem)});if(!gemsGroup.parent)root.add(gemsGroup)}
 function collectGem(){const gem=gems.find(g=>!g.collected&&g.x===player.x&&g.z===player.z);if(gem){gem.collected=true;collectedGems++;const mesh=gemsGroup.children.find(m=>m.userData.gem===gem);if(mesh)mesh.visible=false;playTone(720,.18,'sine');updateHud()}}
